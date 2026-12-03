@@ -80,13 +80,27 @@ terminal(command="pi -p --mode json --no-session 'Audit config parsing for unhan
 
 ### Mode 3: Read-Only Review & Investigation
 
-Pi has no interactive permission prompts when `bash`/`edit`/`write` are active. For reviews or untrusted checkouts, restrict built-in tools and ignore project-local configs/extensions:
+Pi has no interactive permission prompts when `bash`/`edit`/`write` are active. For reviews or untrusted checkouts, restrict built-in tools and close the MCP surface:
 
 ```
 terminal(command="pi --tools read,grep,find,ls --no-approve --no-extensions --no-mcp -p --no-session 'Review src/ for SQL injection or auth bypasses'", workdir="~/project")
 ```
 
-### Mode 4: Model, Thinking, and Context Scoping
+`--no-mcp` is load-bearing here: `--tools read,grep,find,ls` does **not** remove MCP tools, so any configured server stays reachable from codemode scripts without it.
+
+### Mode 4: Trusted Repo With MCP Servers (Laravel Boost)
+
+On a repo you own, keep MCP connected while still denying writes. Trust project-local config so `.pi/mcp.json` loads, then scope to the one server you need:
+
+```
+terminal(command="pi --approve --tools read,grep,find,ls,'mcp__laravel_boost__*' -p --no-session 'Search the Boost docs for rate limiter best practice, then propose a diff without applying it'", workdir="~/project")
+```
+
+Register the server once (`pi mcp add -l laravel-boost -- <command>`, then `pi mcp list` to confirm), and read the exact tool names from that output because dots and dashes in a server name become `_`. An entry that starts with `mcp__` makes `--tools` filter MCP tools too, so the unlisted servers stay out of reach.
+
+Codemode turns itself on when a server with `codemode` exposure (the default) connects, so a Laravel Boost session often has it without any flag. To pick it up outside MCP, add it to the run (`--tools +codemode`) or to `defaultTools` in the project's `.pi/settings.json`.
+
+### Mode 5: Model, Thinking, and Context Scoping
 
 Select provider/model explicitly or pass thinking-level shorthand (`off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`):
 
@@ -97,7 +111,7 @@ terminal(command="pi --model anthropic/claude-sonnet-4:high -p 'Design migration
 
 Use `--no-extensions`, `--no-mcp`, `--no-skills`, `--no-context-files`, or `--offline` when you want a deterministic run with minimal startup overhead.
 
-### Mode 5: Interactive Background Sessions
+### Mode 6: Interactive Background Sessions
 
 For multi-turn sessions, start Pi in the background with `pty=true`:
 
@@ -134,7 +148,9 @@ terminal(command="pi --fork <id-or-path> -p 'Try an alternative implementation'"
 | `--model <pattern>` | Model ID or `provider/id[:thinking]` |
 | `--thinking <level>` | `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `--tools <list>` | Allowlist built-in/custom tools (`read,grep,find,ls` for read-only) |
-| `--exclude-tools <list>` | Denylist specific tools |
+| `--exclude-tools <list>` | Denylist specific tools or patterns, MCP included (`'mcp__*'`) |
+| `--no-mcp` | No MCP server connects; no MCP tools, no `/mcp` |
+| `--approve` (`-a`) | Trust project-local files, including `.pi/mcp.json` |
 | `--no-tools` | Disable all tools (`-nt`) |
 | `-c`, `--continue` | Continue most recent session for `workdir` |
 | `--session <path\|id>` | Resume specific session file or ID |
@@ -166,6 +182,9 @@ terminal(command="pi --fork <id-or-path> -p 'Try an alternative implementation'"
 
 ## Pitfalls
 
+- **`--tools` does not remove MCP tools:** `pi --tools read,codemode` still leaves every MCP tool callable from codemode scripts. Close the surface with `--no-mcp` or `--exclude-tools 'mcp__*'`, or narrow it by naming a server (`'mcp__<server>__*'`).
+- **MCP servers can switch codemode on unasked:** Pi activates `codemode` when a server with `codemode` exposure (the default) connects, and `tool_search` for `deferred` exposure. Add `--no-mcp` when you want a predictable tool list.
+- **`--no-approve` skips project MCP config:** `.pi/mcp.json` is read only after project trust, so a trusted repo's Laravel Boost server disappears under `--no-approve`. Use `--approve` there.
 - **`--mode text` without `-p` opens the TUI on a TTY:** When stdin and stdout are terminals, Pi launches interactive mode unless `-p` (`--print`), `--mode json`, or `--mode rpc` is passed. Always include `-p` for one-shot commands.
 - **Prompts beginning with `-` fail option parsing:** Always insert `--` before any prompt text that starts with `-` (for example `pi -p -- '- Check diffs'`).
 - **Default toolset omits `grep`, `find`, and `ls` (`read, bash, edit, write` are enabled by default):** Passing `--tools read,grep,find,ls` explicitly swaps to read-only inspection tools without `bash`/`edit`/`write`; passing `--tools +codemode` appends to defaults.
@@ -192,6 +211,7 @@ Success criteria:
 1. Prefer `pi -p` for bounded one-shot tasks — no PTY needed.
 2. Add `--no-session` for one-off queries or reviews so saved session history stays clean.
 3. Scope read-only or untrusted repo checks with `--tools read,grep,find,ls --no-approve --no-extensions --no-mcp`.
-4. Never run parallel write-capable Pi sessions in the same `workdir`.
-5. Never pass `--credentials` to `pi auth check` so secrets never enter transcripts.
-6. Verify modified files and repository tests independently after Pi exits.
+4. On a trusted repo that needs MCP, use `--approve --tools read,grep,find,ls,'mcp__<server>__*'` instead of dropping `--no-mcp` alone.
+5. Never run parallel write-capable Pi sessions in the same `workdir`.
+6. Never pass `--credentials` to `pi auth check` so secrets never enter transcripts.
+7. Verify modified files and repository tests independently after Pi exits.

@@ -18,9 +18,10 @@ Zero Python code, zero background processes, and zero extra MCP servers — pack
 ### Option 1 — Portable Agent Plugin (Recommended)
 
 ```sh
-hermes plugins install shroomgaze/hermes-pi --no-enable
-hermes plugins enable hermes-pi
+hermes plugins install shroomgaze/hermes-pi --enable
 ```
+
+`--enable` installs and turns the plugin on in one step; without it, install prompts `Enable now? [y/N]` and a non-interactive run leaves the plugin disabled.
 
 Once enabled, the skill is available as `hermes-pi:pi` via `skills_list` / `skill_view`.
 

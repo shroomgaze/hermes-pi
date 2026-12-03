@@ -88,17 +88,17 @@ terminal(command="pi --tools read,grep,find,ls --no-approve --no-extensions --no
 
 `--no-mcp` is load-bearing here: `--tools read,grep,find,ls` does **not** remove MCP tools, so any configured server stays reachable from codemode scripts without it.
 
-### Mode 4: Trusted Repo With MCP Servers (Laravel Boost)
+### Mode 4: Trusted Repo With MCP Servers
 
 On a repo you own, keep MCP connected while still denying writes. Trust project-local config so `.pi/mcp.json` loads, then scope to the one server you need:
 
 ```
-terminal(command="pi --approve --tools read,grep,find,ls,'mcp__laravel_boost__*' -p --no-session 'Search the Boost docs for rate limiter best practice, then propose a diff without applying it'", workdir="~/project")
+terminal(command="pi --approve --tools read,grep,find,ls,'mcp__docs__*' -p --no-session 'Search the docs server for the rate limiter behaviour, then propose a diff without applying it'", workdir="~/project")
 ```
 
-Register the server once (`pi mcp add -l laravel-boost -- <command>`, then `pi mcp list` to confirm), and read the exact tool names from that output because dots and dashes in a server name become `_`. An entry that starts with `mcp__` makes `--tools` filter MCP tools too, so the unlisted servers stay out of reach.
+Register the server once (`pi mcp add -l docs --url https://example.com/mcp`, then `pi mcp list` to confirm), and read the exact tool names from that output because dots and dashes in a server name become `_`. An entry that starts with `mcp__` makes `--tools` filter MCP tools too, so the unlisted servers stay out of reach.
 
-Codemode turns itself on when a server with `codemode` exposure (the default) connects, so a Laravel Boost session often has it without any flag. To pick it up outside MCP, add it to the run (`--tools +codemode`) or to `defaultTools` in the project's `.pi/settings.json`.
+Codemode turns itself on when a server with `codemode` exposure (the default) connects, so a session with any such server often has it without a flag. To pick it up outside MCP, add it to the run (`--tools +codemode`) or to `defaultTools` in the project's `.pi/settings.json`.
 
 ### Mode 5: Model, Thinking, and Context Scoping
 
@@ -184,7 +184,7 @@ terminal(command="pi --fork <id-or-path> -p 'Try an alternative implementation'"
 
 - **`--tools` does not remove MCP tools:** `pi --tools read,codemode` still leaves every MCP tool callable from codemode scripts. Close the surface with `--no-mcp` or `--exclude-tools 'mcp__*'`, or narrow it by naming a server (`'mcp__<server>__*'`).
 - **MCP servers can switch codemode on unasked:** Pi activates `codemode` when a server with `codemode` exposure (the default) connects, and `tool_search` for `deferred` exposure. Add `--no-mcp` when you want a predictable tool list.
-- **`--no-approve` skips project MCP config:** `.pi/mcp.json` is read only after project trust, so a trusted repo's Laravel Boost server disappears under `--no-approve`. Use `--approve` there.
+- **`--no-approve` skips project MCP config:** `.pi/mcp.json` is read only after project trust, so a trusted repo's project MCP server disappears under `--no-approve`. Use `--approve` there.
 - **`--mode text` without `-p` opens the TUI on a TTY:** When stdin and stdout are terminals, Pi launches interactive mode unless `-p` (`--print`), `--mode json`, or `--mode rpc` is passed. Always include `-p` for one-shot commands.
 - **Prompts beginning with `-` fail option parsing:** Always insert `--` before any prompt text that starts with `-` (for example `pi -p -- '- Check diffs'`).
 - **Default toolset omits `grep`, `find`, and `ls` (`read, bash, edit, write` are enabled by default):** Passing `--tools read,grep,find,ls` explicitly swaps to read-only inspection tools without `bash`/`edit`/`write`; passing `--tools +codemode` appends to defaults.

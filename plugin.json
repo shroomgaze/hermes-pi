@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hermes-pi",
+  "version": "0.1.0",
+  "description": "Delegate coding, refactoring, and read-only reviews to Pi CLI (@earendil-works/pi-coding-agent) via Hermes terminal and process tools.",
+  "author": {
+    "name": "Yohan Khalista",
+    "url": "https://github.com/shroomgaze"
+  },
+  "homepage": "https://github.com/shroomgaze/hermes-pi",
+  "repository": "https://github.com/shroomgaze/hermes-pi",
+  "license": "MIT",
+  "keywords": [
+    "hermes",
+    "pi",
+    "pi-coding-agent",
+    "coding-agent",
+    "delegation",
+    "skills"
+  ]
+}
